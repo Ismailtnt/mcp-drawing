@@ -32,7 +32,7 @@ def transport_security(settings: Settings) -> TransportSecuritySettings:
     return TransportSecuritySettings(
         enable_dns_rebinding_protection=True,
         allowed_hosts=sorted(set(hosts)),
-        allowed_origins=["http://127.0.0.1:*", "http://localhost:*"],
+        allowed_origins=sorted({*settings.allowed_origins, "http://127.0.0.1:*", "http://localhost:*"}),
     )
 
 

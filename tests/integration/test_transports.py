@@ -128,6 +128,30 @@ def test_http_rejects_foreign_host_header(dev_key_settings):
         assert r.status_code == 421
 
 
+def test_http_origin_allowlist(dev_key_settings):
+    s = dev_key_settings.model_copy(update={"allowed_origins": ["https://inspector.example.com"]})
+    hdrs = {"Authorization": "Bearer test-key-123", "Accept": "application/json, text/event-stream"}
+    body = {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+            "protocolVersion": "2025-06-18",
+            "capabilities": {},
+            "clientInfo": {"name": "t", "version": "1"},
+        },
+    }
+    with serve(build_http_app(s), s.http_port) as base:
+        bad = httpx2.post(f"{base}/mcp", json=body, headers={**hdrs, "Origin": "https://evil.example.com"})
+        assert bad.status_code == 403
+        ok = httpx2.post(
+            f"{base}/mcp", json=body, headers={**hdrs, "Origin": "https://inspector.example.com"}
+        )
+        assert ok.status_code == 200
+        no_origin = httpx2.post(f"{base}/mcp", json=body, headers=hdrs)
+        assert no_origin.status_code == 200
+
+
 def test_http_full_session_with_dev_key(dev_key_settings):
     s = dev_key_settings
     with serve(build_http_app(s), s.http_port) as base:

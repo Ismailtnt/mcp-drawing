@@ -62,6 +62,9 @@ class Settings(BaseModel):
     allowed_hosts: list[str] = Field(
         default_factory=list
     )  # Host header allowlist for DNS-rebinding protection
+    # Browser Origin allowlist (exact origins, e.g. https://inspector.example.com). Requests without an
+    # Origin header (server-to-server clients) are unaffected; loopback origins are always allowed.
+    allowed_origins: list[str] = Field(default_factory=list)
     stateless_http: bool = False
 
     # Authentication
@@ -89,6 +92,19 @@ class Settings(BaseModel):
     @classmethod
     def _strip_slash(cls, v: str | None) -> str | None:
         return v.rstrip("/") if v else v
+
+    @field_validator("allowed_origins")
+    @classmethod
+    def _valid_origins(cls, v: list[str]) -> list[str]:
+        out = []
+        for o in v:
+            o = o.rstrip("/")
+            if "*" in o or o == "null" or not o.startswith(("https://", "http://")) or o.count("/") != 2:
+                raise ValueError(
+                    f"ALLOWED_ORIGINS entries must be exact origins like https://host[:port], got {o!r}"
+                )
+            out.append(o)
+        return out
 
     @field_validator("dev_api_key_hashes")
     @classmethod
@@ -205,6 +221,7 @@ _ENV_MAP: dict[str, tuple[str, object]] = {
     "MCP_PATH": ("mcp_path", str),
     "PUBLIC_BASE_URL": ("public_base_url", str),
     "ALLOWED_HOSTS": ("allowed_hosts", _split),
+    "ALLOWED_ORIGINS": ("allowed_origins", _split),
     "STATELESS_HTTP": ("stateless_http", lambda v: v.lower() in ("1", "true", "yes")),
     "AUTH_MODE": ("auth_mode", str),
     "OAUTH_ISSUER": ("oauth_issuer", str),

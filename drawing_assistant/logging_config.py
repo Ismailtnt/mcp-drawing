@@ -8,7 +8,7 @@ import sys
 import time
 from pathlib import Path
 
-_RESERVED = set(vars(logging.makeLogRecord({})).keys()) | {"message", "asctime"}
+_RESERVED = set(vars(logging.makeLogRecord({})).keys()) | {"message", "asctime", "color_message"}
 _REDACT_KEYS = {"token", "authorization", "access_token", "password", "secret", "api_key"}
 
 

@@ -126,6 +126,18 @@ class TestConfig:
         with pytest.raises(ValidationError, match="not permitted"):
             Settings(app_env="production", auth_mode="dev_api_key", dev_api_key_hashes=[hash_api_key("x")])
 
+    @pytest.mark.parametrize(
+        "origin", ["*", "https://*.example.com", "null", "example.com", "https://a.com/path"]
+    )
+    def test_wildcard_or_malformed_origins_rejected(self, origin):
+        with pytest.raises(ValidationError, match="ALLOWED_ORIGINS"):
+            Settings(allowed_origins=[origin])
+
+    def test_exact_origin_accepted(self):
+        assert Settings(allowed_origins=["https://inspector.example.com/"]).allowed_origins == [
+            "https://inspector.example.com"
+        ]
+
     def test_raw_keys_rejected(self):
         with pytest.raises(ValidationError, match="sha256"):
             Settings(auth_mode="dev_api_key", dev_api_key_hashes=["my-plain-secret"])
