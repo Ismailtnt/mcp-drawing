@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Secrets / local config
+.env
+.env.*
+!.env.example
+access_policy.json
+*.pem
+*.key
+
+# Runtime data (never commit generated artefacts or logs)
+output/*
+!output/.gitkeep
+logs/*
+!logs/.gitkeep
+
+# Drawings: only the synthetic samples are tracked; never commit real project drawings
+*.pdf
+*.dxf
+!samples/*.pdf
+!samples/*.dxf
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

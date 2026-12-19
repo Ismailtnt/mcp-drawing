@@ -1,0 +1,10 @@
+{
+  "default": {"roots": [], "tools": null},
+  "principals": {
+    "auth0|0123456789abcdef": {"roots": ["projectA"], "tools": null},
+    "client:claude-connector-readonly": {
+      "roots": ["projectA", "projectB"],
+      "tools": ["list_drawing_files", "inspect_pdf", "inspect_dxf", "get_drawing_summary", "extract_pdf_text"]
+    }
+  }
+}
